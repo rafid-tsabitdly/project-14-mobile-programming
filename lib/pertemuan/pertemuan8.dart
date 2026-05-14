@@ -1,13 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class AutocompletespinPage extends StatefulWidget {
+  const AutocompletespinPage({super.key});
+
   @override
-  _AutocompletespinPageState createState() => _AutocompletespinPageState();
+  State<AutocompletespinPage> createState() => _CompleteFormPageState();
 }
 
-class _AutocompletespinPageState extends State<AutocompletespinPage> {
-  final List<String> _prodiOptions = [
+class _CompleteFormPageState extends State<AutocompletespinPage> {
+  final _formKey = GlobalKey<FormState>();
+
+  // Controllers untuk Autocomplete
+  final TextEditingController _universityController = TextEditingController();
+  final TextEditingController _majorController = TextEditingController();
+
+  // Selected values untuk dropdown
+  String? _selectedEducationLevel;
+  String? _selectedYear;
+
+  // Data options (Universitas)
+  final List<String> _universities = [
+    'Universitas Indonesia',
+    'Institut Teknologi Bandung',
+    'Universitas Gadjah Mada',
+    'Universitas Padjadjaran',
+    'Universitas Airlangga',
+    'Institut Pertanian Bogor',
+    'Universitas Brawijaya',
+    'Universitas Diponegoro',
+    'Universitas Sebelas Maret',
+    'Universitas Negeri Jakarta',
+    'Universitas Pamulang',
+  ];
+
+  // Data options (Jurusan) - Dilengkapi agar fungsi Autocomplete Jurusan berjalan
+  final List<String> _majors = [
     'Sistem Informasi',
     'Teknik Informatika',
     'Ilmu Komputer',
@@ -15,287 +42,383 @@ class _AutocompletespinPageState extends State<AutocompletespinPage> {
     'Sistem Komputer',
     'Data Science',
     'Keamanan Siber',
+    'Teknik Industri',
+    'Manajemen Bisnis',
+    'Akuntansi',
   ];
 
-  // Data untuk Spinner / Dropdown
-  final List<String> _semesterOptions = [
-    'Semester 1',
-    'Semester 2',
-    'Semester 3',
-    'Semester 4',
-    'Semester 5',
-    'Semester 6',
-    'Semester 7',
-    'Semester 8',
+  // Data options (Dropdown)
+  final List<String> _educationLevels = ['D3', 'D4', 'S1', 'S2', 'S3'];
+  final List<String> _years = [
+    '2020',
+    '2021',
+    '2022',
+    '2023',
+    '2024',
+    '2025',
+    '2026',
   ];
 
-  String _selectedProdi = '';
-  String? _selectedSemester;
-
-  String _prodiError = '';
-  String _semesterError = '';
+  @override
+  void dispose() {
+    _universityController.dispose();
+    _majorController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: const Color(0xFFF5F7FA), // Warna background abu-abu muda
       appBar: AppBar(
-        backgroundColor: Colors.lightGreenAccent,
-        title: Text(
+        title: const Text(
           'Autocomplete & Dropdown',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
         ),
-        shape: RoundedRectangleBorder(
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
+        centerTitle: true,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
         ),
-        elevation: 0,
-        centerTitle: true,
       ),
       body: SingleChildScrollView(
-        child: Container(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Section 1: Autocomplete
-              Card(
-                elevation: 8,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Container(
-                  padding: EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Card(
+            elevation: 4,
+            shadowColor: Colors.deepPurple.withOpacity(0.2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // --- Judul Section ---
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 4,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: Colors.blue,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                            'Cari Program Studi',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade800,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 16),
-                      // Widget Autocomplete
-                      Autocomplete<String>(
-                        optionsBuilder: (TextEditingValue textEditingValue) {
-                          if (textEditingValue.text == '') {
-                            return const Iterable<String>.empty();
-                          }
-                          return _prodiOptions.where((String option) {
-                            return option.toLowerCase().contains(
-                              textEditingValue.text.toLowerCase(),
-                            );
-                          });
-                        },
-                        onSelected: (String selection) {
-                          setState(() {
-                            _selectedProdi = selection;
-                            _prodiError = '';
-                          });
-                        },
-                        // Kustomisasi tampilan text field Autocomplete
-                        fieldViewBuilder:
-                            (
-                              context,
-                              textEditingController,
-                              focusNode,
-                              onFieldSubmitted,
-                            ) {
-                              return TextField(
-                                controller: textEditingController,
-                                focusNode: focusNode,
-                                decoration: InputDecoration(
-                                  hintText: 'Ketik "Sistem" atau "Teknik"...',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.grey.shade50,
-                                  prefixIcon: Icon(
-                                    Icons.search,
-                                    color: Colors.blue.shade600,
-                                  ),
-                                  errorText: _prodiError.isNotEmpty
-                                      ? _prodiError
-                                      : null,
-                                ),
-                                onChanged: (value) {
-                                  _selectedProdi = value;
-                                },
-                              );
-                            },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 20),
-
-              // Section 2: Spinner / Dropdown
-              Card(
-                elevation: 8,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Container(
-                  padding: EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 4,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: Colors.orange.shade600,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                            'Pilih Semester',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade800,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 16),
-                      // Widget Dropdown
                       Container(
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: Colors.grey.shade50,
+                          color: Colors.deepPurple.withOpacity(0.1),
+                          shape: BoxShape.circle,
                         ),
-                        child: DropdownButtonFormField<String>(
-                          decoration: InputDecoration(
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            prefixIcon: Icon(
-                              Icons.school,
-                              color: Colors.orange.shade600,
-                            ),
-                            errorText: _semesterError.isNotEmpty
-                                ? _semesterError
-                                : null,
-                          ),
-                          hint: Text('Pilih semester saat ini'),
-                          value: _selectedSemester,
-                          icon: Icon(
-                            Icons.arrow_drop_down,
-                            color: Colors.orange.shade600,
-                          ),
-                          iconSize: 24,
-                          elevation: 16,
-                          style: TextStyle(
-                            color: Colors.grey.shade800,
-                            fontSize: 16,
-                          ),
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              _selectedSemester = newValue;
-                              _semesterError = '';
-                            });
-                          },
-                          items: _semesterOptions.map<DropdownMenuItem<String>>(
-                            (String value) {
-                              return DropdownMenuItem<String>(
-                                value: value,
-                                child: Text(value),
-                              );
-                            },
-                          ).toList(),
+                        child: const Icon(
+                          Icons.school,
+                          color: Colors.deepPurple,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Text(
+                        'Informasi Mahasiswa',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.deepPurple,
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
+                  const Divider(height: 32, color: Colors.purple, thickness: 1),
 
-              SizedBox(height: 32),
+                  // --- Autocomplete Universitas ---
+                  _buildAutocompleteField(
+                    label: 'Universitas',
+                    controller: _universityController,
+                    options: _universities,
+                    hint: 'Cari universitas...',
+                    icon: Icons.account_balance,
+                    onSelected: (value) {
+                      setState(() {
+                        _universityController.text = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
-              // Submit Button
-              Container(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => _validateAndSubmit(context),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      'KONFIRMASI DATA',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
+                  // --- Autocomplete Jurusan ---
+                  _buildAutocompleteField(
+                    label: 'Jurusan',
+                    controller: _majorController,
+                    options: _majors,
+                    hint: 'Cari jurusan...',
+                    icon: Icons.book,
+                    onSelected: (value) {
+                      setState(() {
+                        _majorController.text = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // --- Dropdown Tingkat Pendidikan ---
+                  _buildDropdownField(
+                    label: 'Tingkat Pendidikan',
+                    value: _selectedEducationLevel,
+                    items: _educationLevels,
+                    hint: 'Pilih tingkat',
+                    icon: Icons.grade,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedEducationLevel = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // --- Dropdown Tahun Masuk ---
+                  _buildDropdownField(
+                    label: 'Tahun Masuk',
+                    value: _selectedYear,
+                    items: _years,
+                    hint: 'Pilih tahun',
+                    icon: Icons.calendar_today,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedYear = value;
+                      });
+                    },
+                  ),
+
+                  const SizedBox(height: 36),
+
+                  // --- Tombol Submit ---
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _submitForm,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.deepPurple,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 4,
+                        shadowColor: Colors.deepPurple.withOpacity(0.4),
+                      ),
+                      child: const Text(
+                        'SIMPAN DATA',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
                       ),
                     ),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade700,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 4,
-                  ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  void _validateAndSubmit(BuildContext context) {
-    setState(() {
-      // Validasi sederhana
-      _prodiError = _selectedProdi.isEmpty
-          ? 'Program studi tidak boleh kosong'
-          : '';
+  // =========================================================================
+  // HELPER WIDGETS
+  // =========================================================================
 
-      // Memastikan prodi yang diketik valid (ada di dalam list)
-      if (_selectedProdi.isNotEmpty &&
-          !_prodiOptions.contains(_selectedProdi)) {
-        _prodiError = 'Pilih program studi dari daftar yang tersedia';
-      }
+  Widget _buildAutocompleteField({
+    required String label,
+    required TextEditingController controller,
+    required List<String> options,
+    required String hint,
+    required IconData icon,
+    required Function(String) onSelected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 18, color: Colors.deepPurple),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.deepPurple,
+              ),
+            ),
+            const Text(' *', style: TextStyle(color: Colors.red, fontSize: 14)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Autocomplete<String>(
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return const Iterable<String>.empty();
+            }
+            return options.where((String option) {
+              return option.toLowerCase().contains(
+                textEditingValue.text.toLowerCase(),
+              );
+            });
+          },
+          onSelected: onSelected,
+          fieldViewBuilder:
+              (context, fieldController, focusNode, onFieldSubmitted) {
+                // Sinkronisasi teks awal (jika perlu)
+                if (controller.text.isNotEmpty &&
+                    fieldController.text.isEmpty) {
+                  fieldController.text = controller.text;
+                }
+                return TextFormField(
+                  controller: fieldController,
+                  focusNode: focusNode,
+                  decoration: InputDecoration(
+                    hintText: hint,
+                    hintStyle: TextStyle(color: Colors.grey[400]),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.grey[300]!),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.grey[300]!),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: Colors.deepPurple,
+                        width: 2,
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Colors.red),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                    filled: true,
+                    fillColor: Colors.grey[50],
+                    suffixIcon: Icon(Icons.search, color: Colors.grey[400]),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Silakan pilih $label';
+                    }
+                    if (!options.contains(value)) {
+                      return '$label tidak valid (pilih dari saran)';
+                    }
+                    return null;
+                  },
+                );
+              },
+        ),
+      ],
+    );
+  }
 
-      _semesterError = _selectedSemester == null
-          ? 'Silakan pilih semester'
-          : '';
+  Widget _buildDropdownField({
+    required String label,
+    required String? value,
+    required List<String> items,
+    required String hint,
+    required IconData icon,
+    required Function(String?) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 18, color: Colors.deepPurple),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.deepPurple,
+              ),
+            ),
+            const Text(' *', style: TextStyle(color: Colors.red, fontSize: 14)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: value,
+          hint: Text(hint, style: TextStyle(color: Colors.grey[400])),
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey[300]!),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey[300]!),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.deepPurple, width: 2),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+            filled: true,
+            fillColor: Colors.grey[50],
+          ),
+          items: items.map((String item) {
+            return DropdownMenuItem(value: item, child: Text(item));
+          }).toList(),
+          onChanged: onChanged,
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Silakan pilih $label';
+            }
+            return null;
+          },
+          dropdownColor: Colors.white,
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.deepPurple),
+          style: const TextStyle(color: Colors.black87, fontSize: 15),
+        ),
+      ],
+    );
+  }
 
-      // Jika lolos validasi
-      if (_prodiError.isEmpty && _semesterError.isEmpty) {
-        Fluttertoast.showToast(
-          msg: "Data Disimpan:\n$_selectedProdi - $_selectedSemester",
-          gravity: ToastGravity.TOP,
-          backgroundColor: Colors.blue.shade800,
-          textColor: Colors.white,
-          fontSize: 16.0,
-        );
-      }
-    });
+  // =========================================================================
+  // ACTIONS
+  // =========================================================================
+
+  void _submitForm() {
+    // Jalankan validasi pada FormKey
+    if (_formKey.currentState!.validate()) {
+      // Jika berhasil
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Sukses! Data Akademik Disimpan\n'
+                  '${_universityController.text} - ${_majorController.text}',
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: Colors.deepPurple,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
   }
 }
