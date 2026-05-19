@@ -79,7 +79,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     Opacity(
                       opacity: 0.9,
                       child: Image.network(
-                        'https://media.licdn.com/dms/image/v2/D5616AQFQ-5whuUIUMw/profile-displaybackgroundimage-shrink_350_1400/profile-displaybackgroundimage-shrink_350_1400/0/1729172902860?e=1778716800&v=beta&t=bENEvJ_r69L92MCJITBu5F0Hv8BsU5FpC0060vRUsz4',
+                        'https://media.licdn.com/dms/image/v2/D5616AQFQ-5whuUIUMw/profile-displaybackgroundimage-shrink_350_1400/profile-displaybackgroundimage-shrink_350_1400/0/1729172902860?e=1780531200&v=beta&t=bWi4AuF1XDKNNmu0ElednAU1bggQ8hwqY1f5ZorhEZg',
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -324,7 +324,7 @@ class _ProfilePageState extends State<ProfilePage> {
       return NetworkImage(avatarUrl!);
     } else {
       return const NetworkImage(
-        'https://media.licdn.com/dms/image/v2/D5603AQE9Et_ZG6Rgnw/profile-displayphoto-shrink_800_800/B56ZQWuWq0HIAc-/0/1735548038326?e=1778716800&v=beta&t=88hQgbqyphZEeB1kNN8v1MBHTkfVlh9aGA5WrVy1ALk',
+        'https://media.licdn.com/dms/image/v2/D5603AQE9Et_ZG6Rgnw/profile-displayphoto-shrink_800_800/B56ZQWuWq0HIAc-/0/1735548038326?e=1780531200&v=beta&t=Q8AXzvAZs0_vLS0jDDX06huZOkBbu_PXOzj_nSpDi4s',
       );
     }
   }

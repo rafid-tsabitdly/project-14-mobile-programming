@@ -3,6 +3,7 @@ import '../pertemuan/pertemuan5.dart';
 import '../pertemuan/pertemuan6.dart';
 import '../pertemuan/pertemuan7.dart';
 import '../pertemuan/pertemuan8.dart';
+import '../pertemuan/pertemuan9.dart';
 
 class DashboardPage extends StatelessWidget {
   final List<Map<String, dynamic>> menuItems = [
@@ -29,6 +30,12 @@ class DashboardPage extends StatelessWidget {
       "icon": Icons.auto_stories,
       "color": Colors.purple,
       "page": AutocompletespinPage(),
+    },
+    {
+      "title": "Pertemuan 9",
+      "icon": Icons.calendar_month,
+      "color": Colors.teal, // Bebas pilih warna
+      "page": Pertemuan9Page(),
     },
   ];
 
