@@ -1,51 +1,23 @@
 import 'package:flutter/material.dart';
-import 'pages/dashboard.dart';
-import 'pages/profile.dart';
-import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:project_mobile_programming/auth/auth_page.dart';
+import 'package:project_mobile_programming/firebase_options.dart';
+import 'package:intl/date_symbol_data_file.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(MyApp());
 }
 
-class MyApp extends StatefulWidget {
-  @override
-  _MyAppState createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  final List<Widget> _pages = [DashboardPage(), ProfilePage()];
-
-  var currentPage = 0;
-
+class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Authentication',
+      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
+      home: AuthPage(),
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),
-      home: Scaffold(
-        body: _pages[currentPage],
-        bottomNavigationBar: SalomonBottomBar(
-          currentIndex: currentPage,
-          onTap: (i) => setState(() => currentPage = i),
-          items: [
-            //Beranda
-            SalomonBottomBarItem(
-              icon: Icon(Icons.home),
-              title: Text('Beranda'),
-              selectedColor: Colors.blue,
-            ),
-            //Profile
-            SalomonBottomBarItem(
-              icon: Icon(Icons.person),
-              title: Text('Profile'),
-              selectedColor: Colors.blue,
-            ),
-          ],
-        ),
-      ),
-    );
+    ); // MaterialApp
   }
 }
